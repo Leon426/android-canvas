@@ -4585,7 +4585,7 @@ export default function Editor({
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span
-                        key={`${leftTab}:${themeAxisTitle}`}
+                        key={leftTab}
                         initial={reducedMotion ? { opacity: 0 } : { y: 10, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         exit={reducedMotion ? { opacity: 0 } : { y: -10, opacity: 0 }}
@@ -4601,7 +4601,23 @@ export default function Editor({
                         }}
                       >
                         {tabTitle}
-                        {leftTab === "theme" && <span style={{ fontWeight: 500, color: p.onSurfaceVariant }}>{` · ${themeAxisTitle}`}</span>}
+                        {leftTab === "theme" && (
+                          <span style={{ fontWeight: 500, color: p.onSurfaceVariant }}>
+                            {" · "}
+                            <AnimatePresence mode="wait" initial={false}>
+                              <motion.span
+                                key={themeTab}
+                                initial={{ y: 10, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                exit={{ y: -10, opacity: 0 }}
+                                transition={{ duration: reducedMotion ? 0 : 0.14, ease: [0.2, 0, 0, 1] }}
+                                style={{ display: "inline-block" }}
+                              >
+                                {themeAxisTitle}
+                              </motion.span>
+                            </AnimatePresence>
+                          </span>
+                        )}
                       </motion.span>
                     </AnimatePresence>
                   </motion.div>

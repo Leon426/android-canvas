@@ -1421,6 +1421,7 @@ export type SectionProps = {
   onToggle?: (open: boolean) => void;
   /** palette/category navigation uses a filled M3 list-item treatment */
   m3Card?: boolean;
+  animateCollapse?: boolean;
   /** render as an M3 card container */
   card?: boolean;
   /** whether the section can be collapsed/expanded */
@@ -1482,6 +1483,7 @@ export function CollapsibleSection({
   defaultOpen = false,
   onToggle,
   m3Card = false,
+  animateCollapse = false,
 }: SectionProps) {
   const [internalOpen, setInternalOpen] = useState(() => {
     if (controlledOpen !== undefined) return controlledOpen;
@@ -1512,6 +1514,27 @@ export function CollapsibleSection({
     }
     onToggle?.(next);
   };
+  const chevron = (
+    <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.2, 0, 0, 1] }} style={{ display: "inline-flex" }}>
+      <Icon name="expand_more" size={18} />
+    </motion.span>
+  );
+  const animatedBody = (
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div
+          key="content"
+          initial={{ height: 0, opacity: 0, y: -6 }}
+          animate={{ height: "auto", opacity: 1, y: 0 }}
+          exit={{ height: 0, opacity: 0, y: -4 }}
+          transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.2, 0, 0, 1] }}
+          style={{ overflow: "hidden" }}
+        >
+          <div style={{ padding: m3Card ? "10px 4px 14px" : "10px 0 0" }}>{children}</div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
   /* palette/category navigation: a filled M3 list-item header, no surrounding card */
   if (m3Card) {
     return (
@@ -1540,26 +1563,11 @@ export function CollapsibleSection({
           >
             <Icon name={icon} size={18} />
             <span style={{ flex: 1 }}>{title}</span>
-            <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.2, 0, 0, 1] }} style={{ display: "inline-flex" }}>
-              <Icon name="expand_more" size={18} />
-            </motion.span>
+            {chevron}
           </button>
           {right}
         </div>
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              key="content"
-              initial={{ height: 0, opacity: 0, y: -6 }}
-              animate={{ height: "auto", opacity: 1, y: 0 }}
-              exit={{ height: 0, opacity: 0, y: -4 }}
-              transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.2, 0, 0, 1] }}
-              style={{ overflow: "hidden" }}
-            >
-              <div style={{ padding: "10px 4px 14px" }}>{children}</div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {animatedBody}
       </div>
     );
   }
@@ -1589,11 +1597,11 @@ export function CollapsibleSection({
         >
           <Icon name={icon} size={18} />
           <span style={{ flex: 1 }}>{title}</span>
-          <Icon name={open ? "expand_less" : "expand_more"} size={18} />
+          {animateCollapse ? chevron : <Icon name={open ? "expand_less" : "expand_more"} size={18} />}
         </button>
         {right}
       </div>
-      {open && <div style={{ paddingTop: 10 }}>{children}</div>}
+      {animateCollapse ? animatedBody : open && <div style={{ paddingTop: 10 }}>{children}</div>}
     </div>
   );
 }
